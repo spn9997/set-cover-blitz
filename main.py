@@ -34,6 +34,8 @@ def solve_case(u, masks):
         return 0
 
     # Greedy upper bounds: plain max-gain plus deterministic tie variants.
+    sizes = [m.bit_count() for m in masks]  # cached: greedy rescans masks
+
     def greedy(score):
         uncovered, chosen = full, 0
         while uncovered:
@@ -41,7 +43,7 @@ def solve_case(u, masks):
             for i, m in enumerate(masks):
                 gain = (m & uncovered).bit_count()
                 if gain:
-                    key = score(gain, m.bit_count(), i)
+                    key = score(gain, sizes[i], i)
                     if best_key is None or key > best_key:
                         best, best_key = m, key
             uncovered &= ~best
